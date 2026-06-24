@@ -1,4 +1,4 @@
-# 🏦 Bank Project (C++)
+# 🏦 Bank Main Project (C++)
 
 A simple, efficient, and interactive Console-based Bank Management System built using **C++**. The project demonstrates fundamental programming concepts including Object-Oriented Logic, Structs, File Handling (Persistence), Vectors, and Input/Output stream manipulation.
 
@@ -6,11 +6,14 @@ A simple, efficient, and interactive Console-based Bank Management System built 
 
 ## 🚀 Key Features
 
-* **Client Management:** Full CRUD operations (Create, Read, Update, Delete) for client profiles.
+* **Client Management (CRUD):** Full operations to Create, Read, Update, and Delete client profiles.
+* **Transactions Module (New ✨):** Complete banking operations handling:
+  * **Deposit:** Easily add secure amounts to client accounts.
+  * **Withdraw:** Safely deduct amounts with real-time balance handling.
+  * **Total Balances Report:** Displays a formatted tabular list of all client balances along with the **Grand Total** of the bank's assets.
 * **Data Persistence:** Automatic reading and writing of client information using text-based flat files (`Clients.txt`) with a custom delimiter (`#//#`).
 * **Prevent Duplicate Records:** Real-time checking to ensure no two accounts share the same Account Number.
-* **Formatted Reports:** Clean, tabular, and perfectly aligned data presentation using `setw` and input streams validation.
-* **Safe Execution Loop:** Designed to run seamlessly in a continuous loop without encountering Stack Overflow issues.
+* **Safe Execution Loops:** Submenus and main dashboards are designed to run seamlessly in a continuous loop without encountering Stack Overflow issues.
 
 ---
 
@@ -25,6 +28,7 @@ A simple, efficient, and interactive Console-based Bank Management System built 
 
 ## 💻 Visual Preview
 
+```text
 ===========================================
 		Main Menue Screen
 ===========================================
@@ -33,6 +37,7 @@ A simple, efficient, and interactive Console-based Bank Management System built 
 	[3] Delete Client.
 	[4] Update Client Info.
 	[5] Find Client.
-	[6] Exit.
+	[6] Transactions.
+	[7] Exit.
 ===========================================
-Choose From [1 to 6] ?
+Choose From [1 to 7] ?

@@ -3,11 +3,12 @@
 #include<vector>
 #include<iomanip>
 #include<cctype>
-#include<fstream>	>
+#include<fstream>
 
 using namespace std;
 
 const string ClientsFileName = "Clients.txt";
+
 enum enMainMenueOptions
 {
 	eListClients = 1,
@@ -15,8 +16,18 @@ enum enMainMenueOptions
 	eDeleteClient = 3,
 	eUpdateClient = 4,
 	eFindClient = 5,
-	eExit = 6
+	eShowtransactionMenue = 6,
+	eExit = 7
 };
+
+enum enTransactionMenueOptions
+{
+	eDeposit = 1,
+	eWithdraw = 2,
+	eShowTotalBalance = 3,
+	eShowMainMenue = 4
+};
+
 struct sClient
 {
 	string AccountNumber = "";
@@ -28,6 +39,14 @@ struct sClient
 };
 
 void ShowMainMenue();
+
+void ShowDepositScreen();
+
+void ShowWithDrawScreen();
+
+void ShowTransactionMenue();
+
+void GoBackToMainMenue();
 
 vector <string> SplitString(string S1, string Delim)
 {
@@ -166,11 +185,18 @@ void PrintClientRecordLine(sClient Client)
 	cout << "| " << setw(12) << left << Client.AccountBalance;
 }
 
+void PrintClientRecordBalanceLine(sClient Client)
+{
+	cout << "| " << setw(15) << left << Client.AccountNumber;
+	cout << "| " << setw(40) << left << Client.Name;
+	cout << "| " << setw(12) << left << Client.AccountBalance;
+}
+
 void ShowAllClientsScreen()
 {
 	vector <sClient> vClients = LoadClientsDataFromFile(ClientsFileName);
 
-	cout << "\n\t\t\t\t\tClient List (" << vClients.size() << ")Client(s).";
+	cout << "\n\t\t\t\t\tClient List (" << vClients.size() << ") Client(s).";
 	cout << "\n_______________________________________________________";
 	cout << "_________________________________________\n" << endl;
 	cout << "| " << left << setw(15) << "Accout Number";
@@ -178,8 +204,7 @@ void ShowAllClientsScreen()
 	cout << "| " << left << setw(40) << "Client Name";
 	cout << "| " << left << setw(12) << "Phone";
 	cout << "| " << left << setw(12) << "Balance";
-	cout <<
-		"\n_______________________________________________________";
+	cout <<"\n_______________________________________________________";
 	cout << "_________________________________________\n" << endl;
 
 	if (vClients.size() == 0)
@@ -393,6 +418,38 @@ bool UpdateClientByAccountNumber(string AccountNumber, vector <sClient>& vClient
 		cout << "\nClient With This Account Number [" << AccountNumber << "] is not Found, Try Again.\n";
 		return false;
 	}
+
+}
+
+void GoBackToTransactionScreen()
+{
+	cout << "\nPress Any Key to go back to Transaction Menue...";
+	system("pause>0");
+	ShowTransactionMenue();
+}
+
+bool DepositBalanceToClientByAccountNumber(string AccountNumber, double Amount, vector <sClient>& vClients)
+{
+	char Answer = 'n';
+
+	cout << "\nAre you sure you want to perform this transaction ? Y/N ? ";
+	cin >> Answer;
+
+	if (Answer == 'Y' || Answer == 'y')
+	{
+		for (sClient& C : vClients)
+		{
+			if (C.AccountNumber == AccountNumber)
+			{
+				C.AccountBalance += Amount;
+				SaveClientsDataToFile(ClientsFileName, vClients);
+				cout << "\n\nDone Successflly. New Amount is :" << C.AccountBalance;
+
+				return true;
+			}
+		}
+	}
+	return false;
 }
 
 string ReadClientAccountNumber()
@@ -465,6 +522,107 @@ void ShowExitScreen()
 
 }
 
+void ShowTotalBalances()
+{
+	vector <sClient> vClients = LoadClientsDataFromFile(ClientsFileName);
+
+	cout << "\n\t\t\t\t\tClient List (" << vClients.size() << ") Client(s).";
+	cout << "\n_______________________________________________________";
+	cout << "_________________________________________\n" << endl;
+
+	cout << "| " << left << setw(15) << "Account Number";
+	cout << "| " << left << setw(40) << "Client Name";
+	cout << "| " << left << setw(12) << "Account Balance";
+
+	cout << "\n_______________________________________________________";
+	cout << "_________________________________________\n" << endl;
+
+	double TotalBalances = 0;
+
+	if (vClients.size() == 0)
+	{
+		cout << "\t\t\t\nNo Clients Available in the system.\n";
+
+	}
+	else
+	{
+		for (sClient& C : vClients)
+		{
+			PrintClientRecordBalanceLine(C);
+			TotalBalances += C.AccountBalance;
+			cout << endl;
+		}
+	}
+
+	cout << "\n_______________________________________________________";
+	cout << "_________________________________________\n" << endl;
+
+	cout << "\t\t\t\t\t  Total Balances : " << TotalBalances;
+
+}
+
+void ShowTotalBalancesScreen()
+{
+	ShowTotalBalances();
+}
+
+short ReadTransactionMenueOption()
+{
+	short Option = 0;
+	cout << "Choose From [1 to 4] ? ";
+	cin >> Option;
+	return Option;
+}
+
+void PerfromTransactionMenuOption(enTransactionMenueOptions TransactionMenueOption)
+{
+	switch (TransactionMenueOption)
+	{
+	case enTransactionMenueOptions::eDeposit:
+	{
+		system("cls");
+		ShowDepositScreen();
+		GoBackToTransactionScreen();
+		break;
+	}
+	case enTransactionMenueOptions::eWithdraw:
+	{
+		system("cls");
+		ShowWithDrawScreen();
+		GoBackToTransactionScreen();
+		break;
+	}
+	case enTransactionMenueOptions::eShowTotalBalance:
+	{
+		system("cls");
+		ShowTotalBalancesScreen();
+		GoBackToTransactionScreen();
+		break;
+	}
+	case enTransactionMenueOptions::eShowMainMenue:
+	{
+		system("cls");
+		GoBackToMainMenue();
+		break;
+	}
+	}
+}
+
+void ShowTransactionMenue()
+{
+	system("cls");
+	cout << "============================================\n";
+	cout << "\t\tTransaction Main Menue \n";
+	cout << "============================================\n";
+	cout << "\t[1] Deposit.\n";
+	cout << "\t[2] WithDraw.\n";
+	cout << "\t[3] Show Total Balance.\n";
+	cout << "\t[4] Main Menue.\n";
+	cout << "============================================\n";
+
+	PerfromTransactionMenuOption((enTransactionMenueOptions)ReadTransactionMenueOption());
+}
+
 void GoBackToMainMenue()
 {
 	cout << "\nPress Any Key to go back to Main Menue...";
@@ -475,7 +633,7 @@ void GoBackToMainMenue()
 short ReadMainMenueOption()
 {
 	short Choise = 0;
-	cout << "Choose From [1 to 6] ? ";
+	cout << "Choose From [1 to 7] ? ";
 	cin >> Choise;
 
 	return Choise;
@@ -520,6 +678,11 @@ void PerformMainMenueOption(enMainMenueOptions MainMenueOption)
 		GoBackToMainMenue();
 		break;
 
+	case enMainMenueOptions::eShowtransactionMenue:
+		system("cls");
+		ShowTransactionMenue();
+		break;
+
 	case enMainMenueOptions::eExit:
 
 		system("cls");
@@ -527,6 +690,63 @@ void PerformMainMenueOption(enMainMenueOptions MainMenueOption)
 		break;
 
 	}
+}
+
+void ShowDepositScreen()
+{
+	cout << "-----------------------------------\n";
+	cout << "\tDeposit Screen\n";
+	cout << "-----------------------------------\n";
+
+	sClient Client;
+	vector <sClient> vClients = LoadClientsDataFromFile(ClientsFileName);
+	string AccountNumber = ReadClientAccountNumber();
+
+	while (!FindClientByAccountNumber(AccountNumber, vClients, Client))
+	{
+		cout << "\nClient With This Account Number [" << AccountNumber << "] is Not Found, Try Again.";
+		AccountNumber = ReadClientAccountNumber();
+	}
+
+	PrintClientCard(Client);
+
+	double Amount = 0;
+	cout << "Please Enter Deposit Amount : ";
+	cin >> Amount;
+
+	DepositBalanceToClientByAccountNumber(AccountNumber, Amount, vClients);
+
+}
+
+void ShowWithDrawScreen()
+{
+	cout << "-----------------------------------\n";
+	cout << "\tWithDraw Screen\n";
+	cout << "-----------------------------------\n";
+
+	sClient Client;
+	vector <sClient> vClients = LoadClientsDataFromFile(ClientsFileName);
+	string AccountNumber = ReadClientAccountNumber();
+
+	while (!FindClientByAccountNumber(AccountNumber, vClients, Client))
+	{
+		cout << "\nClient With This Account Number [" << AccountNumber << "] is not Found, Try Again.\n";
+		AccountNumber = ReadClientAccountNumber();
+	}
+
+	PrintClientCard(Client);
+
+	double Amount = 0;
+	cout << "\nPlease Enter WithDraw Amount ? ";
+	cin >> Amount;
+
+	do 
+	{
+		cout << "Amount Exceeds The Balance, You Can WithDraw up to : " << Client.AccountBalance << "\nTry Again : ";
+		cin >> Amount;
+	} while ((Amount > Client.AccountBalance));
+
+	DepositBalanceToClientByAccountNumber(AccountNumber, Amount * -1, vClients);
 }
 
 void ShowMainMenue()
@@ -540,7 +760,8 @@ void ShowMainMenue()
 	cout << "\t[3] Delete Client.\n";
 	cout << "\t[4] Update Client Info.\n";
 	cout << "\t[5] Find Client.\n";
-	cout << "\t[6] Exit.\n";
+	cout << "\t[6] Transactions. \n";
+	cout << "\t[7] Exit.\n";
 	cout << "===========================================\n";
 
 	PerformMainMenueOption((enMainMenueOptions)ReadMainMenueOption());
