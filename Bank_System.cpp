@@ -602,7 +602,7 @@ void PerfromTransactionMenuOption(enTransactionMenueOptions TransactionMenueOpti
 	case enTransactionMenueOptions::eShowMainMenue:
 	{
 		system("cls");
-		GoBackToMainMenue();
+		ShowMainMenue();
 		break;
 	}
 	}
@@ -740,11 +740,11 @@ void ShowWithDrawScreen()
 	cout << "\nPlease Enter WithDraw Amount ? ";
 	cin >> Amount;
 
-	do 
+	while (Amount > Client.AccountBalance)
 	{
-		cout << "Amount Exceeds The Balance, You Can WithDraw up to : " << Client.AccountBalance << "\nTry Again : ";
+		cout << "Amount Exceeds The Balance, You Can WithDraw up to : " << Client.AccountBalance << "\nPlease Try Again :\nPlease Enter WithDraw Amount ? ";
 		cin >> Amount;
-	} while ((Amount > Client.AccountBalance));
+	} 
 
 	DepositBalanceToClientByAccountNumber(AccountNumber, Amount * -1, vClients);
 }
